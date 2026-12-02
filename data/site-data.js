@@ -1,5 +1,5 @@
 window.SITE_DATA = {
-  "updated": "2026-12-01",
+  "updated": "2026-12-02",
   "counts": {
     "intl": 2,
     "dom": 7,
