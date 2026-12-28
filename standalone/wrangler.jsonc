@@ -1,0 +1,25 @@
+{
+  "name": "jieun-ha-independent",
+  "main": "worker.ts",
+  "compatibility_date": "2026-05-15",
+  "workers_dev": true,
+  "assets": {
+    "directory": "dist",
+    "binding": "ASSETS",
+    "run_worker_first": true
+  },
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "jieun-ha-studio",
+      "database_id": "b5584a5a-9623-419d-845a-13b9c0354e01",
+      "migrations_dir": "drizzle"
+    }
+  ],
+  "kv_namespaces": [
+    {
+      "binding": "JIEUN_FILES",
+      "id": "8cff4b39ebf04f2c99219355ab553fa8"
+    }
+  ]
+}
