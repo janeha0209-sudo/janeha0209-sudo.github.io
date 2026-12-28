@@ -16,7 +16,7 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  Dir(order.indexOf(i)<order.indexOf(tab)?"previous":"next");M(false);Q("");Tab(i);
  window.scrollTo({top:0,behavior:"instant"});
  }
- useEffect(()=>{const back=()=>{const i=paths.indexOf(location.pathname);if(i>=0&&i!==tab){go(i);E(new URLSearchParams(location.search).get("lang")==="en")}};window.addEventListener("popstate",back);return()=>window.removeEventListener("popstate",back)},[tab]);
+ useEffect(()=>{const back=()=>{const i=paths.indexOf(location.pathname);if(i>=0&&i!==tab){go(i);E(new URLSearchParams(location.search).get("lang")!=="ko")}};window.addEventListener("popstate",back);return()=>window.removeEventListener("popstate",back)},[tab]);
  const [motion,Motion]=useState(false),[dark,Dark]=useState(false),[copied,Copy]=useState("");
  useEffect(()=>{Motion(localStorage.getItem("motion")!=="off"&&!matchMedia("(prefers-reduced-motion: reduce)").matches);Dark(localStorage.getItem("theme")==="dark")},[]);
  const [menu,M]=useState(false),[en,E]=useState(initialEnglish),[data,D]=useState<Row[]>([]),[admin,A]=useState(false),[q,Q]=useState(""),[status,S]=useState("loading");
@@ -35,7 +35,7 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  const headings=tab!==5?groups.map(g=>names[g]):[tabs[4][l],t("강의 이력","Teaching experience"),t("교육설계·컨설팅 사례","Learning design and consulting projects")];
  const list=rows.filter(r=>(!tab||group(r)>=0)&&[r.title,r.summary,r.details,r.context,r.date,r.doi,...r.topics,...r.files.map(f=>f.name)].join(" ").toLowerCase().includes(q.trim().toLowerCase()));
  if(grouped)list.sort((a,b)=>group(a)-group(b)||(a.kind==="field"?a.rank-b.rank:b.date.localeCompare(a.date,undefined,{numeric:true})));
- const url=(i:number)=>paths[i]+(en?"?lang=en":"");
+ const url=(i:number)=>paths[i]+(en?"":"?lang=ko");
  const posts=[...recent("writing"),...recent("paper").slice(0,1),...recent("talk").slice(0,1)].slice(0,2);
  return <main onClick={e=>{
  if(e.defaultPrevented||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
@@ -45,7 +45,7 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  }} className={"folio"+(motion?" moving":"")+(dark?" night":"")} lang={en?"en":"ko"}>
  <header><a href={url(0)} className="signature">Jieun Ha</a>
  <nav id="navigation" className={menu?"expanded":""}>{[0,1,5,8,6,7,9].filter(i=>i!==6||rows.some(r=>r.kind==="writing")).map(i=><a key={i} href={url(i)} aria-current={parent===i?"page":undefined}>{tabs[i][l]}</a>)}</nav>
- <aside><button aria-pressed={dark} onClick={()=>{Dark(!dark);localStorage.setItem("theme",dark?"light":"dark")}}>{dark?t("라이트","Light"):t("다크","Dark")}</button><button onClick={()=>{history.replaceState(null,"",paths[tab]+(en?"":"?lang=en")+location.hash);E(!en)}}>{t("EN","KO")}</button>{admin&&<a href="/manage">{t("관리","Manage")}</a>}<button className="toggle" aria-controls="navigation" aria-label={t("메뉴","Menu")} aria-expanded={menu} onClick={()=>M(!menu)}><i/><i/></button></aside></header>
+ <aside><button aria-pressed={dark} onClick={()=>{Dark(!dark);localStorage.setItem("theme",dark?"light":"dark")}}>{dark?t("라이트","Light"):t("다크","Dark")}</button><button onClick={()=>{history.replaceState(null,"",paths[tab]+(en?"?lang=ko":"")+location.hash);E(!en)}}>{t("EN","KO")}</button>{admin&&<a href="/manage">{t("관리","Manage")}</a>}<button className="toggle" aria-controls="navigation" aria-label={t("메뉴","Menu")} aria-expanded={menu} onClick={()=>M(!menu)}><i/><i/></button></aside></header>
  <div key={tab} className={"sheet "+direction}>
  {status?<p role="status">{status==="loading"?t("불러오는 중…","Loading…"):t("새로고침해 주세요.","Please reload the page.")}</p>:<>
  {tab===0?<div className="sketch">
