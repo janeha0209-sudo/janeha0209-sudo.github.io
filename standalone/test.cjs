@@ -2,7 +2,7 @@ const {Miniflare}=require(process.cwd()+'/node_modules/miniflare'),es=require(pr
 (async()=>{
 const script=es.buildSync({stdin:{contents:`import w from "./worker";import {importFeed} from "./notion";export default {async fetch(req,env){if(new URL(req.url).pathname==="/mock")return Response.json(await importFeed(await req.json()));return w.fetch(req,env)}}`,resolveDir:process.cwd()},bundle:true,format:'esm',external:['cloudflare:workers'],write:false}).outputFiles[0].text;
 const pass=crypto.randomUUID();
-const mf=new Miniflare({modules:true,script,compatibilityDate:"2026-05-15",bindings:{ADMIN_PASSWORD:pass},serviceBindings:{ASSETS:async request=>{const path=new URL(request.url).pathname;const file='dist'+(path==='/'?'/index.html':path);return new Response(require("fs").readFileSync(file))}},d1Databases:["DB"],r2Buckets:["BUCKET"]});
+const mf=new Miniflare({modules:true,script,compatibilityDate:"2026-05-15",bindings:{ADMIN_PASSWORD:pass},serviceBindings:{ASSETS:async request=>{const path=new URL(request.url).pathname;const file='dist'+(path==='/'?'/index.html':path);return new Response(require("fs").readFileSync(file))}},d1Databases:["DB"],kvNamespaces:["JIEUN_FILES"]});
 try{
 const db=await mf.getD1Database("DB");for(let sql of require('fs').readFileSync("drizzle/0000_watery_vance_astro.sql","utf8").split("--> statement-breakpoint"))await db.prepare(sql.trim()).run();
 const url='https://test.invalid',base='/api/studio',req=(path,id='',opts={})=>mf.dispatchFetch(url+path,{headers:{...opts.h,origin:url,...(id?{authorization:'Basic '+btoa(id+':'+pass)}:{})},...opts});
@@ -21,7 +21,7 @@ assert.equal((await get(true)).find(x=>x.id===r.id).title,'TEMP-QA');assert.equa
 for(let id of ['','visitor']){assert.equal((await req(file,id)).status,404);assert.equal((await req(base+'?manage=1',id)).status,401);assert.equal((await req(base,id,{method:'POST'})).status,403)}
 assert.equal(await (await req(file,'owner')).text(),'draft');
 let y=await save({...r,title:'TEMP-QA-edited',rank:2});assert.equal((await get(true)).find(x=>x.id===r.id).title,y.title);
-assert.equal((await req(base+'?id='+y.id+'&updated='+encodeURIComponent(y.updated),'owner',{method:'DELETE'})).status,200);assert.equal((await get(true)).length,initial);assert.equal((await (await mf.getR2Bucket('BUCKET')).list()).objects.length,1);console.log('PASS draft CRUD, independent reads, hidden list, admin 401/403, file 404, R2 cleanup',initial)
+assert.equal((await req(base+'?id='+y.id+'&updated='+encodeURIComponent(y.updated),'owner',{method:'DELETE'})).status,200);assert.equal((await get(true)).length,initial);assert.equal((await (await mf.getKVNamespace('JIEUN_FILES')).list()).keys.length,1);console.log('PASS draft CRUD, independent reads, hidden list, admin 401/403, file 404, KV cleanup',initial)
 const rows=await get();assert.equal(rows.length,65); const fs=require('fs'),React=require(process.cwd()+'/node_modules/react'),render=require(process.cwd()+'/node_modules/react-dom/server').renderToStaticMarkup;let source=fs.readFileSync('app/visitor.tsx','utf8').replace('useState<Row[]>([])','useState<Row[]>(globalThis.input)').replace('useState("loading")','useState("")');
 for(const row of rows)for(const k of ["summary","details"])assert.ok(!/니다[.]/.test(row[k]),row.id);
 let code=es.buildSync({stdin:{contents:source,loader:'tsx',resolveDir:process.cwd()+'/app'},platform:'node',external:['react','react/*'],jsx:'automatic',bundle:true,write:false}).outputFiles[0].text;

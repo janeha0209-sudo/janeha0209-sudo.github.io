@@ -4,7 +4,11 @@ export {owner} from "./auth";
 import {audiences,emptyRecord,kinds,states,type Kind,type StudioRecord} from "./model";
 
 export const database = () => env.DB as D1Database;
-export const bucket = () => env.BUCKET as R2Bucket;
+export const bucket = () => env.JIEUN_FILES ? {
+  put:(key:string,bytes:ArrayBuffer|Uint8Array,_options:unknown)=>env.JIEUN_FILES.put(key,bytes),
+  async get(key:string){const body=await env.JIEUN_FILES.get(key,"arrayBuffer");return body?{body,size:body.byteLength}:null},
+  delete:(keys:string[])=>Promise.all(keys.map(key=>env.JIEUN_FILES.delete(key)))
+} : env.BUCKET as R2Bucket;
 export const protectedResponse = {"Cache-Control":"private, no-store","X-Content-Type-Options":"nosniff"};
 export const json = (data:unknown,status=200) => Response.json(data,{status,headers:protectedResponse});
 
