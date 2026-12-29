@@ -21,7 +21,7 @@ export function Icon({name,size=20}:{name:string;size?:number}) {
   return <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden>{strokes[name]??strokes.paper}</svg>;
 }
 export function Brand({studio=false}:{studio?:boolean}) {
-  return <a className="brand" href={studio?"/manage":"/"}><img src="/studio/mark.svg" alt="" width={40} height={40}/><span><strong>Jieun Ha</strong><small>{studio?"CONTENT STUDIO":"EDUCATIONAL TECHNOLOGY"}</small></span></a>;
+  return <a className="brand" href={studio?"/manage":"/"}><img src="/studio/mark.svg" alt="" width={40} height={40}/><span><strong>Ji Eun Ha</strong><small>{studio?"CONTENT STUDIO":"EDUCATIONAL TECHNOLOGY"}</small></span></a>;
 }
 export function Search({value,change,placeholder="제목, 주제, 키워드 검색"}:{value:string;change:(v:string)=>void;placeholder?:string}){
   return <label className="search"><Icon name="search" size={18}/><input type="search" aria-label={placeholder} placeholder={placeholder} value={value} onChange={e=>change(e.target.value)}/></label>;

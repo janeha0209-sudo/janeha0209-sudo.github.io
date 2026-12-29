@@ -22,7 +22,7 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  const [menu,M]=useState(false),[en,E]=useState(initialEnglish),[data,D]=useState<Row[]>([]),[admin,A]=useState(false),[q,Q]=useState(""),[status,S]=useState("loading");
  useEffect(()=>{api<{rows:Row[],canManage:boolean}>("/api/studio").then(d=>{D(d.rows.sort((a,b)=>a.rank-b.rank||b.date.localeCompare(a.date)));A(d.canManage);S("")}).catch(()=>S("error"))},[]);
  const l=en?1:0,t=(ko:string,eng:string)=>en?eng:ko;
- useEffect(()=>{document.documentElement.lang=en?"en":"ko";document.title=tabs[tab][l]+" | "+(en?"Jieun Ha":"하지은");},[en,tab,l]);
+ useEffect(()=>{document.documentElement.lang=en?"en":"ko";document.title=tabs[tab][l]+" | "+(en?"Ji Eun Ha":"하지은");},[en,tab,l]);
  const rows=en?data.map(english).filter(r=>r.title):data;
  const profile=rows.find(r=>r.id==="profile"&&r.kind==="profile")||rows.find(r=>r.kind==="profile"&&r.id!=="cv-education"),portrait=profile?.files.find(f=>f.type.startsWith("image/"));
  useEffect(()=>{if(tab&&data.length&&location.hash){const el=document.getElementById(location.hash.slice(1));if(el instanceof HTMLDetailsElement)el.open=true;el?.scrollIntoView({behavior:"instant"})}},[tab,data]);
@@ -43,7 +43,7 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  const i=paths.indexOf(a.pathname);if(i<0)return;M(false);if(i===tab)return;
  e.preventDefault();history.pushState(null,"",a.href);go(i)
  }} className={"folio"+(motion?" moving":"")+(dark?" night":"")} lang={en?"en":"ko"}>
- <header><a href={url(0)} className="signature">Jieun Ha</a>
+ <header><a href={url(0)} className="signature">Ji Eun Ha</a>
  <nav id="navigation" className={menu?"expanded":""}>{[0,1,5,8,6,7,9].filter(i=>i!==6||rows.some(r=>r.kind==="writing")).map(i=><a key={i} href={url(i)} aria-current={parent===i?"page":undefined}>{tabs[i][l]}</a>)}</nav>
  <aside><button aria-pressed={dark} onClick={()=>{Dark(!dark);localStorage.setItem("theme",dark?"light":"dark")}}>{dark?t("라이트","Light"):t("다크","Dark")}</button><button onClick={()=>{history.replaceState(null,"",paths[tab]+(en?"?lang=ko":"")+location.hash);E(!en)}}>{t("EN","KO")}</button>{admin&&<a href="/manage">{t("관리","Manage")}</a>}<button className="toggle" aria-controls="navigation" aria-label={t("메뉴","Menu")} aria-expanded={menu} onClick={()=>M(!menu)}><i/><i/></button></aside></header>
  <div key={tab} className={"sheet "+direction}>
@@ -51,7 +51,7 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  {tab===0?<div className="sketch">
  <section className="bio">
  {profile&&portrait&&<img src={assetUrl(profile,portrait)} alt={profile.title}/>}
- <div><h1>{profile?.title||"Jieun Ha"} {!en&&<span>Jieun Ha</span>}</h1>
+ <div><h1>{profile?.title||"Ji Eun Ha"} {!en&&<span>Ji Eun Ha</span>}</h1>
  <b>{profile?.context}</b><p>{profile?.summary}</p><a href={url(7)}>{t("이력 보기","View CV")} ↗</a></div></section>
  <section><h2><a href={url(1)}>{t("연구 분야","Research interests")} →</a></h2>
  <div className="discs">{profile?.topics.map((x,i)=><a key={x} href={url(1)} ><Disc i={i}/>{x}</a>)}</div></section>
@@ -77,6 +77,6 @@ export function Visitor({tab:initialTab=0,initialEnglish=false}:{tab?:number,ini
  {r.files.filter(f=>!(tab===7&&r.kind==="profile"&&f.type.startsWith("image/"))).map((f,i)=><a key={f.key} href={assetUrl(r,f)} target="_blank" rel="noreferrer">{f.type.startsWith("image/")&&<img alt={tab===7?"":f.name} src={assetUrl(r,f)}/>}{tab===7?(t("자료 보기","View document")+(r.files.length>1?" "+(i+1):"")):f.name}</a>)}
  </article></details></div>)}</section>}
  </>}
- </div><footer>Jieun Ha · Educational Technology &amp; Human Resource Development　<a href={url(9)}>{tabs[9][l]}</a></footer>
+ </div><footer>Ji Eun Ha · Educational Technology &amp; Human Resource Development　<a href={url(9)}>{tabs[9][l]}</a></footer>
  </main>
 }
