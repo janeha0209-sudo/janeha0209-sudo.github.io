@@ -1,7 +1,7 @@
 const {Miniflare}=require(process.cwd()+'/node_modules/miniflare'),es=require(process.cwd()+'/node_modules/esbuild'),assert=require('node:assert/strict');
 (async()=>{
 const script=es.buildSync({stdin:{contents:`import w from "./worker";import {importFeed} from "./notion";export default {async fetch(req,env){if(new URL(req.url).pathname==="/mock")return Response.json(await importFeed(await req.json()));return w.fetch(req,env)}}`,resolveDir:process.cwd()},bundle:true,format:'esm',external:['cloudflare:workers'],write:false}).outputFiles[0].text;
-const pass=crypto.randomUUID();
+const pass=crypto.randomUUID().slice(0,12);
 const mf=new Miniflare({modules:true,script,compatibilityDate:"2026-05-15",bindings:{ADMIN_PASSWORD:pass},serviceBindings:{ASSETS:async request=>{const path=new URL(request.url).pathname;const file='dist'+(path==='/'?'/index.html':path);return new Response(require("fs").readFileSync(file))}},d1Databases:["DB"],kvNamespaces:["JIEUN_FILES"]});
 try{
 const db=await mf.getD1Database("DB");for(let sql of require('fs').readFileSync("drizzle/0000_watery_vance_astro.sql","utf8").split("--> statement-breakpoint"))await db.prepare(sql.trim()).run();
@@ -9,6 +9,8 @@ const url='https://test.invalid',base='/api/studio',req=(path,id='',opts={})=>mf
 const get=async(admin=false)=>(await (await req(base+(admin?'?manage=1':''),admin?'owner':'')).json()).rows;
 const save=async(r,attach=false)=>{const body=new FormData();body.set('record',JSON.stringify(r));if(attach)body.set('attachments',new File(['draft'],'test.txt'));let post=new Response(body);let res=await req(base,'owner',{method:'POST',h:{'content-type':post.headers.get('content-type')},body:await post.arrayBuffer()});let data=await res.json();assert.ok(data.record,JSON.stringify(data));return data.record};
 assert.equal((await req("/manage")).status,401);
+assert.equal((await req("/manage","owner")).status,200);
+assert.equal((await req("/manage","",{h:{authorization:"Basic "+btoa("owner:"+pass.slice(0,11)+"!")}})).status,401);
 assert.equal((await req("/api/notion","visitor",{method:"POST"})).status,403);
 for(const path of ['/', '/cv?lang=en','/research','/practice','/manage','/talks','/books','/contact','/teaching','/papers','/writing']){
  const page=await req(path,'owner');assert.equal(page.status,200);assert.ok((await page.text()).includes('/main.js'))
