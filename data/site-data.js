@@ -1,5 +1,5 @@
 window.SITE_DATA = {
-  "updated": "2026-12-28",
+  "updated": "2026-12-29",
   "counts": {
     "intl": 2,
     "dom": 7,
@@ -951,7 +951,7 @@ window.SITE_DATA = {
       "key": "한 줄 소개",
       "kind": "소개문",
       "order": 2,
-      "ko": "급변하는 사회 속에서 고등교육과 성인학습을 무대로, 테크놀로지 기반 학습 환경에서 <b>자기주도적 학습을 가능하게 하는 학습 지원과 역량</b>은 무엇인지 묻고, 그 답을 경력 관리와 라이프 디자인으로 이어갑니다.",
+      "ko": "급변하는 사회 속에서 테크놀로지 기반 학습 환경에서 <b>자기주도적 학습을 가능하게 하는 학습 지원과 역량</b>은 무엇인지 묻고, 그 답을 경력 관리와 라이프 디자인으로 이어갑니다.",
       "en": "I study the <b>active life — turning what you imagine into what you actually do</b>, grounded in self-understanding. In higher education and adult learning, I ask what <b>support and competencies make self-directed learning possible</b> in technology-rich environments, and carry those answers into career management and life design.",
       "period": "",
       "desc": "강조하고 싶은 단어는 <b>이런 식</b>으로 감싸면 녹색 밑줄이 들어갑니다",
